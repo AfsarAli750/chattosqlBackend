@@ -16,7 +16,7 @@ class UserDb(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     database_name = Column(String, nullable=False)
-    db_url = Column(String, unique=True, nullable=False)
+    db_url = Column(String,  nullable=False)
 
     user_id = Column(
         Integer,

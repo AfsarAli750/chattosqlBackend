@@ -26,19 +26,35 @@ DATABASE_URL=sqlite:///./company.db
 SECRET_KEY=replace-with-a-long-random-secret
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
+DB_URL_ENCRYPTION_KEY=generate-a-fernet-key
 ```
 
 `DATABASE_URL` is the SQLAlchemy connection URL for the backend's own user/account database. It is required when the app starts. The `/query/database` endpoint separately accepts a URL for the database to query on behalf of a logged-in user. Install that database's SQLAlchemy driver (for example, `psycopg` for PostgreSQL) in the same environment.
 
+`DB_URL_ENCRYPTION_KEY` is required to save new database connections. Generate a key with:
+
+```powershell
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+Keep the key private, back it up separately, and use the same value across all backend instances. Losing it makes encrypted saved URLs unrecoverable. Existing plaintext rows remain readable until migrated; from this directory, first run a dry run and then apply the migration:
+
+```powershell
+python -m app.scripts.migrate_db_url_encryption
+python -m app.scripts.migrate_db_url_encryption --apply
+```
+
+The dry run does not change the database. The application does not currently run schema migrations or create account tables automatically; provision the account schema before starting the API.
+
 ## Run
 
-From the project root, start the API with Uvicorn:
+From this directory, start the API with Uvicorn:
 
 ```powershell
 python -m uvicorn app.main:app --reload
 ```
 
-The interactive API documentation is available at `http://127.0.0.1:8000/docs` while the local server is running. The app creates its account tables on startup. For SQLite, the parent directory of the database file must already exist.
+The interactive API documentation is available at `http://127.0.0.1:8000/docs` while the local server is running. For SQLite, the parent directory of the database file must already exist.
 
 ## API endpoints
 
@@ -64,7 +80,8 @@ Save a database connection with:
 
 ```json
 {
-  "db_url": "sqlite:///./company.db"
+  "db_url": "sqlite:///./company.db",
+  "database_name": "company"
 }
 ```
 
@@ -72,7 +89,8 @@ Ask a question with:
 
 ```json
 {
-  "question": "How many orders are in the database?"
+  "question": "How many orders are in the database?",
+  "db_id": 1
 }
 ```
 
@@ -91,7 +109,7 @@ The query response includes the question, generated SQL, raw query results, a fo
 - Use read-only credentials for query databases. SQL validation is a guardrail and does not replace database permissions.
 - The query database URL is supplied by an authenticated user and the backend connects to it. Restrict which hosts and database types the service can reach before exposing it publicly.
 - Login uses an HTTP-only cookie marked `Secure`; browsers require HTTPS to send it. Local plain-HTTP testing may therefore require a development-specific cookie configuration.
-- Configure CORS origins for the intended frontend before deployment. The current app allows all origins and credentials.
+- CORS currently allows credentials only from `https://textchattosqlfrontend.vercel.app`; update the allowed origin in `app/main.py` when deploying another frontend.
 - Keep `.env` out of source control and use a strong, private `SECRET_KEY`.
 - Dependency versions in `requirements.txt` are not pinned. Use a lock file or pin versions before deploying for reproducible installs.
 
