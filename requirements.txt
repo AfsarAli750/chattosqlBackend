@@ -9,3 +9,4 @@ sqlglot
 python-jose[cryptography]
 passlib[bcrypt]
 email-validator
+psycopg[binary]
