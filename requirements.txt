@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+langchain-core
+langchain-groq
+langgraph
+python-dotenv
+SQLAlchemy
+sqlglot
+python-jose[cryptography]
+passlib[bcrypt]
+email-validator
