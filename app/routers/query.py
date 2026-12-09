@@ -26,6 +26,9 @@ def saveUrl_route(
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
+    print("Received database name:", url.database_name)
+    print("Received database URL:", "Present" if url.db_url else "Missing")
+    print("Current user ID:", current_user)
     try:
         saved_url = saveDbUrl(
             url,

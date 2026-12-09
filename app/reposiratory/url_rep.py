@@ -23,6 +23,7 @@ def saveDbUrl(data: DB_url, user_id: int, db: Session):
         UserDb.db_url == data.db_url,
         UserDb.user_id == user_id
     ).first()
+    
 
     if existing_url:
         raise ValueError("Database URL already exists")
