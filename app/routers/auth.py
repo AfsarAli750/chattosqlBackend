@@ -60,7 +60,7 @@ def login_route(
             value=token,
             httponly=True,
             secure=True,
-            samesite="lax",
+            samesite="none",
             max_age=1800
         )
 
