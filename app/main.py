@@ -12,7 +12,9 @@ app = FastAPI(title="Chat_Text-to-SQL API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+    "https://textchattosqlfrontend.vercel.app"
+],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
