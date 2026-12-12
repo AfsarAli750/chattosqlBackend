@@ -1,4 +1,21 @@
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.exc import ArgumentError, SQLAlchemyError
+
+
+def validate_database_connection(db_url: str) -> None:
+    engine = None
+    try:
+        engine = create_engine(db_url, pool_pre_ping=True)
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+    except (ArgumentError, SQLAlchemyError) as error:
+        raise ValueError(
+            "Could not connect using this database URL. Check the URL, credentials, "
+            "hostname, and port."
+        ) from error
+    finally:
+        if engine is not None:
+            engine.dispose()
 
 
 def get_database_engine(db_url: str):

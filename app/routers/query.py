@@ -1,6 +1,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from app.core.database import validate_database_connection
 from app.schema.schemas import DB_url, QueryRequest
 from app.database.connection import get_db
 from app.core.security import get_current_user
@@ -30,6 +31,7 @@ def saveUrl_route(
     print("Received database URL:", "Present" if url.db_url else "Missing")
     print("Current user ID:", current_user)
     try:
+        validate_database_connection(url.db_url)
         saved_url = saveDbUrl(
             url,
             current_user,
