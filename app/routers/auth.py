@@ -1,5 +1,6 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Response
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.schema.schemas import User
@@ -17,17 +18,17 @@ router = APIRouter(
 
 
 @router.get("/")
-def auth_home():
+async def auth_home():
     return {"message": "Auth router working"}
 
 
 @router.post("/register")
-def register_route(
+async def register_route(
     user: User,
     db: Session = Depends(get_db)
 ):
     try:
-        new_user = register_user(user, db)
+        new_user = await run_in_threadpool(register_user, user, db)
 
         return {
             "message": "User registered successfully",
@@ -43,13 +44,13 @@ def register_route(
 
 
 @router.post("/login")
-def login_route(
+async def login_route(
     user_data: User,
     response: Response,
     db: Session = Depends(get_db)
 ):
     try:
-        authenticated_user = login_user(user_data, db)
+        authenticated_user = await run_in_threadpool(login_user, user_data, db)
 
         token = create_access_token({
             "sub": str(authenticated_user.id)
@@ -81,12 +82,12 @@ def login_route(
 
 
 @router.post("/logout")
-def logout_route(response: Response):
+async def logout_route(response: Response):
     response.delete_cookie(
         key="access_token",
         httponly=True,
         secure=True,
-        samesite="lax",
+        samesite="none",
         path="/"
     )
 
