@@ -37,23 +37,29 @@ class DB_url(BaseModel):
         except (ArgumentError, ValueError):
             raise ValueError("Invalid database URL")
 
-        if url.drivername != "postgresql+psycopg":
+        supported_dialects = {
+            "postgresql",
+            "mysql",
+            "mariadb",
+            "sqlite",
+            "mssql",
+        }
+        if url.get_backend_name() not in supported_dialects:
             raise ValueError(
-                "Only PostgreSQL with psycopg driver is allowed"
+                "Supported databases are PostgreSQL, MySQL/MariaDB, SQLite, and SQL Server"
             )
 
-        if not all([
-            url.username,
-            url.password,
-            url.host,
-            url.port,
-            url.database
-        ]):
+        if url.get_backend_name() == "sqlite":
+            if not url.database:
+                raise ValueError("A SQLite database path is required")
+            return value
+
+        if not all([url.username, url.host, url.database]):
             raise ValueError(
-                "Username, password, host, port and database are required"
+                "Username, host and database are required"
             )
 
-        if not 1 <= url.port <= 65535:
+        if url.port is not None and not 1 <= url.port <= 65535:
             raise ValueError("Invalid database port")
 
         return value

@@ -11,3 +11,4 @@ cryptography
 passlib[bcrypt]
 email-validator
 psycopg[binary]
+PyMySQL

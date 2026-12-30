@@ -29,7 +29,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30
 DB_URL_ENCRYPTION_KEY=generate-a-fernet-key
 ```
 
-`DATABASE_URL` is the SQLAlchemy connection URL for the backend's own user/account database. It is required when the app starts. The `/query/database` endpoint separately accepts a URL for the database to query on behalf of a logged-in user. Install that database's SQLAlchemy driver (for example, `psycopg` for PostgreSQL) in the same environment.
+`DATABASE_URL` is the SQLAlchemy connection URL for the backend's own user/account database. It is required when the app starts. The `/query/database` endpoint separately accepts PostgreSQL, MySQL/MariaDB, SQLite, and SQL Server URLs. The corresponding driver must be installed: PostgreSQL uses `psycopg`, MySQL/MariaDB supports `mysql+pymysql`, SQLite is built in, and SQL Server requires `pyodbc` plus an installed ODBC driver. The endpoint verifies that the supplied URL can connect before saving it.
 
 `DB_URL_ENCRYPTION_KEY` is required to save new database connections. Generate a key with:
 
